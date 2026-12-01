@@ -155,7 +155,7 @@ void CreateCollider(MapBlock* mapbk,b2WorldId world,bool enable)
     mapbk->collider->setEnabled(enable);
     mapbk->collider->enableHitEvent(true);
     mapbk->collider->setHitCallback(
-        [mapbk](Collider* other, b2ContactHitEvent& e)
+        [mapbk](Collider*self, Collider* other, b2ContactHitEvent& e)
         {
             mapbk->health -= e.approachSpeed;
             // std::cout << mapbk->health<<"\n";
@@ -236,23 +236,7 @@ void MyGame::LoadScene() {
     cJSON_Delete(root);
     file.close();
 }
-void MyGame::changeTransform()
-{
-    //t += dt;
-    //float a = 100 * sinf(3 * t);
-    //float b = 100 * cosf(3 * t);
-    //b2Vec2 v = b2Body_GetPosition(m_bodyIds[0]);
-    //obj.transform.setPosition({v.x,v.y,0.0f});
-    //b2Rot rot = b2Body_GetRotation(m_bodyIds[0]);
-    //float angle = b2Rot_GetAngle(rot);
-    //obj.transform.setRotation(0,0,angle);
-    auto rot = ball->getRot();
-    auto pos = ball->getPosition();
-    bird.transform.x = pos.x;
-    bird.transform.y = pos.y;
-    bird.transform.c = rot.x;
-    bird.transform.s = rot.y;
-}
+
 void MyGame::handleKey()
 {
 
@@ -274,17 +258,16 @@ void MyGame::handleKey()
     }
     else if (Input::Keyboard::KeyHold(GLFW_KEY_X))
     {
-        if (state == 1)
+        if (state == 1&& ybird)
         {
             state = 2;
-            ball->setEnabled(true);
             glm::vec2 pos = ball->getPosition();
             glm::vec2 c = { 5,15 };
             glm::vec2 force = (c - pos);
             force.x *= 9;
             force.y *= 3;
-            ball->setLinearVelocity(force);
-            ball->setAngularVelocity(5);
+            ybird->Fly(force);
+
         }
 
 
@@ -300,12 +283,14 @@ struct ExplodeData {
     float rad;
     float  maxImpulse;
 };
+
 bool OverlapCallback(b2ShapeId shapeId, void* context)
 {
 
     Collider* collider = (Collider*)b2Shape_GetUserData(shapeId);
     
     MapBlock* bk = (MapBlock*)collider->getBodyUserData();
+
     ExplodeData* data = (ExplodeData*)context;
 
     glm::vec2 pos = collider->getPosition();
@@ -320,6 +305,7 @@ bool OverlapCallback(b2ShapeId shapeId, void* context)
     glm::vec2 impulse = dir * (data->maxImpulse * strength);
     if(bk)
         bk->health -= data->maxImpulse * strength;
+
     collider->applyLinearImplush(impulse);
 
     return true;
@@ -337,6 +323,7 @@ std::vector<std::string> split(const std::string& arr, char s)
 }
 
 void MyGame::LoadJson() {
+
     std::vector<char> fileBuffer;
     FileUtils::GetInst()->Read("texture/spts.json", fileBuffer);
     cJSON* root = cJSON_Parse(fileBuffer.data());
@@ -389,10 +376,10 @@ enum Category
 
 void MyGame::UserUpdate(CommandBuffer& cmd,int currentFrame)
 {
-    b2World_Step(m_worldId, 1 / 60.0f, 4);
+  
+    b2World_Step(m_worldId, 1.0f/ 60.0f, 4);
     camera.update();
     handleKey();
-    changeTransform();
     for (auto it : scene) {
         it->Update();
         it->sp->setRawPos(*blocks[it->getIndex()]);
@@ -407,11 +394,25 @@ void MyGame::UserUpdate(CommandBuffer& cmd,int currentFrame)
             removeList.push_back(it);
         }
     }
-    DispatchEvent(m_worldId);//先处理碰撞事件，再考虑删除碰撞体，否则有的碰撞体已经被删了，碰撞事件还在
+    DispatchEvent(m_worldId);//先处理碰撞事件，再考虑删除碰撞体，否则有的碰撞体已经被删了，碰撞事件会导致空指针
     for (auto it : removeList)
     {
         DeleteBlock(it);
     }
+    if (ybird&& ybird->destroy == true)
+    {
+        delete ybird;
+        ybird = 0;
+        ball = 0;
+        bird_index++;
+        if (bird_index < birds.size()) {
+            ybird = birds[bird_index];
+            ball = ybird->collider;
+            state = 1;
+        }
+            
+    }
+
     removeList.clear();
     editor->MoveSel(this->camera,dt);
     editor->ControlPoints(this->polyRender);
@@ -420,16 +421,27 @@ void MyGame::UserUpdate(CommandBuffer& cmd,int currentFrame)
 
 
 
-   // spRender.drawSprite(mbk.sp);
+    //spRender.drawSprite(mbk.sp);
     //spRender.drawSprite(&spGround);
     //spRender.drawSprite(&spSky);
     DrawColliders(&this->polyRender, m_worldId);
    // std::u16string nhsj = u"你好a\"bc\"\\d'1ab1'哈";
    // textRender.drawText(nhsj, 5, 5, {1,0,0,1});
     polyRender.drawCircle({ 5,15,1,0,0 }, 5, { 0,1,0,1 });
+    asp.update(dt);
+    spRender.drawSprite(&asp);
+
+    if (ybird)
+    {
+       ybird->Update(dt);
+       ybird->Draw(spRender);
+    }
+
+
+
     //spRender.drawSprite(&bird);
     DrawGUI(cmd);
-    if (state == 1)
+    if (state == 1&&ybird)
     {
        glm::vec2 pos = ball->getPosition();
        glm::vec2 c = { 5,15 };
@@ -439,7 +451,7 @@ void MyGame::UserUpdate(CommandBuffer& cmd,int currentFrame)
        GenPath(this->pts, pos, force,5, 0.5, 20);
        for (auto& it : pts)
            polyRender.drawCircle({ it.x,it.y,1,0 }, 0.5, { 1,0,0,1 });
-       polyRender.drawLine({ bird.transform.x,bird.transform.y }, { 5,15 }, { 0,1,0,1 });
+       polyRender.drawLine({ ybird->sp->transform.x, ybird->sp->transform.y }, { 5,15 }, { 0,1,0,1 });
     }
     textRender.flush(cmd, currentFrame);
     polyRender.flushCircles(cmd, currentFrame);
@@ -469,10 +481,11 @@ void MyGame::UserInit()
     tex = new Texture();
     tex->loadRes("texture/111.png");
     gameTexs["blocks"] = tex;
+    tex = new Texture();
+    tex->loadRes("texture/spritesheet.png");
+    gameTexs["sprites"] = tex;
 
-    b2WorldDef worldDef = b2DefaultWorldDef();
-    worldDef.gravity = { 0,5 };
-    m_worldId = b2CreateWorld(&worldDef);
+    m_worldId = PhysicWorld::Inst().CreateWorld();
     //ground.loadRes("texture/gd.png");
     //sky.loadRes("texture/sky.png");
     //spGround.setTexture(&ground);
@@ -488,7 +501,7 @@ void MyGame::UserInit()
     //mbk.sp->setTexture(&blk);
     //mbk.sp->transform.x = 5;
     //mbk.sp->transform.y = 5;
-   
+   // bkSheet.LoadSheet(gameTexs["blocks"], "texture/spts.json");
     LoadJson();
     //Rect* re = blocks[mbk.getIndex()];
     //mbk.sp->setRawPos(*re);
@@ -513,33 +526,28 @@ void MyGame::UserInit()
         swapchain.getImageCount(),
         swapchain.renderPass);
 
+    sheet.LoadSheet(gameTexs["sprites"], "texture/spritesheet.json");
+    ybird = BirdFactory::CreateBird({ 3.0f,15.0f }, BirdType::MouseBird, sheet);
+    birds.push_back(ybird);
+    ybird = BirdFactory::CreateBird({3.0f,15.0f}, BirdType::BlueBird,sheet);
+    birds.push_back(ybird);
+    ybird = BirdFactory::CreateBird({ 3.0f,15.0f }, BirdType::EggBird, sheet);
+    birds.push_back(ybird);
+    ybird = BirdFactory::CreateBird({ 3.0f,15.0f }, BirdType::MouseBird, sheet);
+    birds.push_back(ybird);
+    ybird = birds[0];
+    ball = ybird->collider;
+    asp.setAnimation("ss");
+    asp.transform.x = 5;
+    asp.transform.y = 5;
+ 
 
-    bird.setTexture(gameTexs["birds"]);
-    bird.setRawPos({ 850.0f, 880.0f, 50.0f, 50.0f });
-    bird.setWH(50.0f, 50.0f);
-    bird.transform.x = 3;
-    bird.transform.y = 15;
 
-    ball = new BallCollider2D(m_worldId, { 3,15 }, 1.0f, 0);
-    
-    b2MassData ms = ball->getMassData();
-    ms.mass = 100;
-    ball->setMassData(ms);
 
-    ball->setEnabled(false);
     //ball->setColliderFilter(CBall, CWall);
-    ball->enableHitEvent(true);
     BoxCollider2D* bb = new BoxCollider2D(m_worldId, { 30,30 }, { 100,1 }, 0, false);
   //  bb->setColliderFilter(CWall, CBall);
-    ball->enableHitEvent(true);
-    ball->setHitCallback(
-        [&](Collider* other, b2ContactHitEvent& e) 
-        {
-            //Explode(ball->getPosition(),10,100);
-            state = 1;
-            ball->setTransform(glm::vec2{3,15});
-            ball->setEnabled(false);
-        });
+
     LoadScene();
 
 
@@ -551,12 +559,14 @@ void MyGame::UserClean()
         delete pa.second;
     }
     Imgui_clean();
+    PhysicWorld::Inst().DestroyWorld();
 }
 
 char txt[64] = { 0 };
 char mousePos[64] = { 0 };
 float counter = 2;
 int n;
+
 void MyGame::DrawGUI(CommandBuffer& cmd)
 {
 
@@ -574,9 +584,10 @@ void MyGame::DrawGUI(CommandBuffer& cmd)
         ImGui::End();
   
     }
+
     //{
     // 
-    //    ImGui::Begin("ParticleSystem");      // Create a window called "Hello, world!" and append into it.
+    //    ImGui::Begin("ParticleSystem");
     //    ImGui::Checkbox("Active", &particleSys._isActive);
     //    ImGui::InputFloat("speed", &particleSys.speed);
     //    ImGui::InputFloat("speedOffset", &particleSys.speedDeviation);
@@ -596,8 +607,8 @@ void MyGame::DrawGUI(CommandBuffer& cmd)
     //    ImGui::ColorEdit4("endColor", (float*)&particleSys._endColor);
     //    ImGui::ColorEdit4("endColorOffset", (float*)&particleSys._endColorDeviation);
     //    ImGui::End();
-
     //}
+
     if (editor->sel)
     {
 
@@ -671,7 +682,7 @@ void MyGame::DrawGUI(CommandBuffer& cmd)
     //int col = std::round(world.y);
     //static Sprite* selected = 0;
     len = sprintf(mousePos, "world x:%.2f,y:%.2f", world.x, world.y);
-    if (state == 1)
+    if (state == 1&&ybird)
     {
         glm::vec2 pt = GetOverlapPoint(center, 5, world);
         ball->setTransform(glm::vec2{ pt.x,pt.y });
@@ -686,3 +697,14 @@ void MyGame::DrawGUI(CommandBuffer& cmd)
     const bool is_minimized = (draw_data->DisplaySize.x <= 0.0f || draw_data->DisplaySize.y <= 0.0f);
     ImGui_ImplVulkan_RenderDrawData(draw_data, cmd.m_command);
 }
+
+//void BlueBird::Draw(SpriteRender& rd)
+//{
+//    rd.drawSprite(this->sp);
+//    for (auto it : gens)
+//    {
+//        rd.drawSprite(it->sp);
+//    }
+//}
+
+

@@ -1,11 +1,11 @@
-#include "MyGame.h"
+#include "Spiro.h"
 #include <iostream>
 int main() {
  
 
     try 
     {
-        VulkanEngine* engine = new MyGame();
+        VulkanEngine* engine = new Spiro();
         engine->Init();
         engine->Run();
         engine->CleanUp();

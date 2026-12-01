@@ -4,6 +4,8 @@
 #include <optional>
 #include "GLFW/glfw3.h"
 #include <algorithm>
+
+//class Texture;
 struct SwapChainSupportDetails {
 	VkSurfaceCapabilitiesKHR capabilities;
 	std::vector<VkSurfaceFormatKHR> formats;
@@ -16,6 +18,7 @@ class SwapChain
 	VkSwapchainKHR swapChain =0;
 	//多块画布
 	std::vector<VkImage> swapChainImages;
+	//Texture preTex;
 	std::vector<VkImageView> swapChainImageViews;
 	//同步对象
 	std::vector<VkSemaphore> imageAvailableSemaphores;
@@ -23,13 +26,17 @@ class SwapChain
 	std::vector<VkFence> inFlightFences;
 	std::vector<VkFence> imagesInFlight;
 	
-	VkFormat swapChainImageFormat ;
+
 	VkFormat swapChainDepthFormat;
 	VkExtent2D swapChainExtent = {0};
 
 	std::vector<VkFramebuffer> swapChainFramebuffers;
+	//VkFramebuffer offscreenBuffer;
 public:
+	uint32_t imageIndex = 0;
 	VkRenderPass renderPass =0;
+	VkFormat swapChainImageFormat;
+	//VkRenderPass offScreenPass = 0;
 	VkSwapchainKHR getSwapchain() 
 	{
 		return swapChain;
@@ -39,16 +46,18 @@ public:
 	void createImageViews();
 	void createDepthResources();
 	void createRenderPass();
+	//void createOffScreenPass();
 	void createFramebuffers();
 	void createSyncObjects();
 	void recreateSwapchain();
 	void clean();
 	void cleanUpSwapchain();
+	VkRenderPassBeginInfo getRenderPassBeginInfo(VkClearValue clearColor);
 	uint32_t getImageCount() {
 		return swapChainImages.size();
 	}
-	VkFramebuffer getFrameBuffer(int index) { return swapChainFramebuffers[index]; }
-	VkImageView getImageView(int index) { return swapChainImageViews[index]; }
+	VkFramebuffer getFrameBuffer() { return swapChainFramebuffers[imageIndex]; }
+	VkImageView getImageView() { return swapChainImageViews[imageIndex]; }
 	VkExtent2D getExtent() {
 		return swapChainExtent;
 	}

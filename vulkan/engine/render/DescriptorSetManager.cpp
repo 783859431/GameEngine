@@ -1,19 +1,15 @@
 #include "DescriptorSetManager.h"
 #include "Device.h"
-// 先在的问题是每个物体需要独立的一块内存来存放uniform 矩阵，如果直接在同一块内存上放uniform矩阵，
+// 问题是每个物体需要独立的一块内存来存放uniform 矩阵，
+// 如果直接在同一块内存上放uniform矩阵，
 // 无法做到gpu完成第一个物体的绘制后更新uniform矩阵再绘制新的物体。
-
-
-
 
 void DPool::allocSets(std::vector<DSetLayout*>& setLayouts, std::vector<VkDescriptorSet>& outSets)
 {
 
     if (outSets.size() < setLayouts.size())
         outSets.resize(setLayouts.size());
-
     _allocSets(setLayouts.data(),setLayouts.size(),outSets.data());
-
 
 }
 void DPool::_allocSets(DSetLayout** setLayouts, uint32_t count, VkDescriptorSet* sets)

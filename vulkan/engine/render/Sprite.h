@@ -18,6 +18,17 @@ struct  Rect
 		w = _w;
 		h = _h;
 	}
+	Rect(glm::vec4 v4)
+	{
+		x = v4.x;
+		y = v4.y;
+		w = v4.z;
+		h = v4.w;
+	}
+	glm::vec4 getVector()
+	{
+		return {x,y,w,h};
+	}
 	
 };
 
@@ -32,8 +43,9 @@ public:
 	float w = 0; // 图像的实际宽度（像素）
 	float h = 0; // 图像的实际高度 （像素）
 	void* obj;
-	Sprite(const Rect& info)
+	Sprite(Texture* tex,const Rect& info)
 	{
+		this->texture = tex;
 		this->rawPos = info;
 		this->w = info.w;
 		this->h = info.h;
@@ -42,17 +54,27 @@ public:
 	Sprite() {
 
 	}
-
+	Sprite(Texture* tex)
+	{
+		setTexture(tex);
+	}
 	void setTexture(Texture* tex)
 	{
 		this->texture = tex;
-		rawPos = { 0.0,0.0,(float)tex->width,(float) tex->height };
+		rawPos = { 0.0f,0.0f,(float)tex->width,(float) tex->height };
 		w = tex->width;
 		h = tex->height;
 	}
 	void setRawPos(const Rect& info)
 	{
 		this->rawPos = info;
+		w = info.w;
+		h = info.h;
+	}
+	void setRawPos(glm::vec4& info)
+	{
+		setRawPos(Rect{ info.x,info.y,info.z,info.w });
+	
 	}
 	void setWH(float w, float h)
 	{

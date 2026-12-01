@@ -29,7 +29,7 @@ void main()
     f_color = v_instanceColor;
     float radius = v_instanceRadius;
 
-    f_thickness = 1.5f / (20 * radius);
+    f_thickness = 1.0f / (20 * radius);
     float x = v_instanceTransform.x;
     float y = v_instanceTransform.y;
     float c = v_instanceTransform.z;

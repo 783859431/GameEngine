@@ -4,12 +4,25 @@
 #include <memory>
 #include <string>
 #include "Sprite.h"
+struct Animation {
 
+	
+	Texture* tex;
+	std::vector<Rect> animaFrames;
+	int fps;
+};
+class AnimationManager {
+public:
+
+	static void addAnima(const std::string& name, Animation* anima);
+	static Animation* getAnima(const std::string& name);
+
+	
+};
 //通过修改精灵图采样位置实现动画效果
 class AnimationSprite:public Sprite
 {	
-	float sheetW;
-	float sheetH;
+
 	float timeCount =0;
 	float frameInterval = 0;
 	int  fps = 1;
@@ -20,7 +33,8 @@ class AnimationSprite:public Sprite
 
 public:
 	std::string name;
-	std::vector<Rect> animaFrames;
+	Animation* anima;
+
 	int currentFrameIndex = 0;
 	std::function<void()> OnAnimationEnd;
 	void setFps(float fps) {
@@ -35,16 +49,35 @@ public:
 	{
 		this->isLoop = loop;
 	}
+	void setAnimation(Animation* am) {
+		
+		this->anima = am;
+		this->texture = am->tex;
+		if(am->animaFrames.size()>0)
+			setWH(am->animaFrames[0].w, am->animaFrames[0].h);
+		setFps(am->fps);
+		currentFrameIndex = 0;
+		isEnd = false;
+		isPause = false;
+		timeCount = 0;
+	}
+	void setAnimation(const std::string& animaName) {
+		Animation* ani = AnimationManager::getAnima(animaName);
+		if (ani) 
+		{
+			setAnimation(ani);
+		}
+	}
 	void update(float dt)
 	{
 		if (isPause || isEnd) return;
-		if (animaFrames.size() == 0)return;
+		if (anima->animaFrames.size() == 0)return;
 		timeCount += dt;
 		if (timeCount > frameInterval)
 		{
 			timeCount = 0;
 		    currentFrameIndex++;
-			if (currentFrameIndex == animaFrames.size())
+			if (currentFrameIndex == anima->animaFrames.size())
 			{
 				if (isLoop)
 				{
@@ -60,66 +93,10 @@ public:
 				}
 
 			}
-			this->rawPos = animaFrames[currentFrameIndex];
+			this->rawPos = anima->animaFrames[currentFrameIndex];
 			
 		}
 	}
 
 };
 
-// 我站在原地，希望时间也能在此停留片刻。可惜不能
-//class SheetAnimationPlayer
-//{
-//
-//	std::unordered_map<std::string, std::shared_ptr<SheetAnimation>> animas;
-//	//
-//	//
-//	void update(float dt)
-//	{
-//		for (auto it = animas.begin(); it != animas.end(); ++it)
-//		{
-//			it->second->update(dt);
-//		}
-//
-//	}
-//	void play(std::string& name)
-//	{
-//		if (animas.count(name) != 0)
-//		{
-//			animas[name]->setPause(false);
-//			return;
-//		}
-//		std::shared_ptr<SheetAnimation> ani;
-//		bool res = AnimationCache::find(name,ani);
-//		if (res)
-//		{
-//			ani->setPause(false);
-//            animas[name] = ani;
-//			
-//		}
-//			
-//	}
-//
-//	void pause(std::string& name)
-//	{
-//		if (animas.count(name) != 0)
-//		{
-//			animas[name]->setPause(true);
-//		}
-//	}
-//
-//};
-//
-//class  AnimationCache
-//{
-//public:
-//	static std::unordered_map<std::string, std::shared_ptr<SheetAnimation>> animas;
-//	static bool find(std::string& name, std::shared_ptr<SheetAnimation>& anima) {
-//		if (animas.find(name) != animas.end())
-//		{
-//			anima = animas[name];
-//			return true;
-//		}
-//		return false;
-//	}
-//};

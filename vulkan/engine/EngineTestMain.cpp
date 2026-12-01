@@ -23,9 +23,11 @@ void VulkanEngine::Init()
     Allocator::init();
     PoolManager::inst().init();
     CommandBufferPool::init();
+    SamplerManager::createDefaultSamplers();
+
     swapchain.init();
     g_renderPass = swapchain.renderPass;
-    SamplerManager::createDefaultSamplers();
+
  
     createBuffers();
     createDescriptorSets();
@@ -38,7 +40,6 @@ void VulkanEngine::Init()
         glWindow::getInstance().height / (PIXEL_PER_UNIT),
         -1000.0f,
         1000.0f);
-
 
     UserInit();
 
@@ -56,21 +57,6 @@ void VulkanEngine::RecordCommandBuffer(CommandBuffer& cmd, uint32_t imageIndex )
     beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
     cmd.begain();
-
-    VkRenderPassBeginInfo renderPassInfo{};
-    renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-    renderPassInfo.renderPass = swapchain.renderPass;
-    renderPassInfo.framebuffer = swapchain.getFrameBuffer(imageIndex);
-    renderPassInfo.renderArea.offset = { 0, 0 };
-    renderPassInfo.renderArea.extent = swapchain.getExtent();
-
-    VkClearValue clearColor = { {{.0f, .0f, .0f, 1.0f}} };//{ {{1.0f, 0.75f, 0.8f, 1.0f}} };
-    renderPassInfo.clearValueCount = 1;
-    renderPassInfo.pClearValues = &clearColor;
-
-
-    cmd.beginRenderPass(renderPassInfo);
-
     //设置视口
     VkViewport viewport{};
     viewport.x = 0.0f;
@@ -89,10 +75,7 @@ void VulkanEngine::RecordCommandBuffer(CommandBuffer& cmd, uint32_t imageIndex )
     cmd.setScissor(&scissor);
 
     camera.updateData(ubs[currentFrame]);
-
     UserUpdate(cmd,currentFrame);
-
-    cmd.endRenderPass();
     cmd.end();
 
 }
@@ -156,8 +139,8 @@ void VulkanEngine::Render()
         Input::Keyboard::Update(this->hwindow);
         Input::Mouse::Update(this->hwindow);
         //双缓冲 可能是大于2的
-        uint32_t imageIndex;
-        VkResult result = swapchain.acquireNextImage(&imageIndex); //获取下一张画布，但是这张画布要等 imageAvailableSemaphore才能写入东西
+
+        VkResult result = swapchain.acquireNextImage(&swapchain.imageIndex); //获取下一张画布，但是这张画布要等 imageAvailableSemaphore才能写入东西
 
         if (result == VK_ERROR_OUT_OF_DATE_KHR) {
             swapchain.recreateSwapchain();
@@ -168,9 +151,9 @@ void VulkanEngine::Render()
         }
 
         ////////////////////////////////////////////////////////////////////////////////////////////////////////
-        RecordCommandBuffer(cbs[swapchain.currentFrame], imageIndex);// 重新绘制
+        RecordCommandBuffer(cbs[swapchain.currentFrame], swapchain.imageIndex);// 重新绘制
         ////////////////////////////////////////////////////////////////////////////////////////////////////
-        result = swapchain.submitCmd(&cbs[swapchain.currentFrame].m_command, 1, &imageIndex);
+        result = swapchain.submitCmd(&cbs[swapchain.currentFrame].m_command, 1, &swapchain.imageIndex);
 
         if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR || glWindow::getInstance().wasWindowResized())
         {

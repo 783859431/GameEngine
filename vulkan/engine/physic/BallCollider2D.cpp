@@ -7,7 +7,8 @@ BallCollider2D::BallCollider2D(b2WorldId world, const glm::vec2& position, float
     b2Circle circle;
     circle.center = { 0.0f, 0.0f };
     circle.radius = radius;
-
+    this->radius = radius;
+ 
     b2ShapeDef shape = b2DefaultShapeDef();
     shape.isSensor = this->m_isSensor;//是否作为传感器使用
     shape.userData = this;

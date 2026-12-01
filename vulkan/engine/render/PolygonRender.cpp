@@ -131,27 +131,30 @@ void PolygonRender::flushPloys(CommandBuffer& cmd,int frame)
     polys.clear();
 }
 
-void PolygonRender::flushCircles(CommandBuffer& cmd,int frame)
+int PolygonRender::flushCircles(CommandBuffer& cmd,int frame,int offset)
 {
-    if (cirs.size() == 0) return;
+    if (cirs.size() == 0) return 0;
     cmd.bindPipeLine(this->pipeline_cir.get());
     cmd.bindSets(this->pipeline_cir.getLayout(), g_set0, 1);
-    cmd.bindVertex(vtx_circle[frame].getBuffer());
-    vtx_circle[frame].updateVextex(cirs.data(), cirs.size() * sizeof(CircleInstance));
+    cmd.bindVertex(vtx_circle[frame].getBuffer(),offset);
+    int size = cirs.size() * sizeof(CircleInstance);
+    vtx_circle[frame].updateVextex(cirs.data(), size,offset);
     cmd.draw(6, cirs.size());
     cirs.clear();
+    return size;
 }
 
-void PolygonRender::flushLines(CommandBuffer& cmd, int frame)
+int  PolygonRender::flushLines(CommandBuffer& cmd, int frame,int offset)
 {
-    if (lines.size() == 0) return;
+    if (lines.size() == 0) return 0;
     cmd.bindPipeLine(this->pipeline_line.get());
     cmd.bindSets(this->pipeline_line.getLayout(), g_set0, 1);
-    cmd.bindVertex(vtx_line[frame].getBuffer());
-    vtx_line[frame].updateVextex(lines.data(), lines.size() * sizeof(Line));
+    cmd.bindVertex(vtx_line[frame].getBuffer(),offset);
+    int size = lines.size() * sizeof(Line);
+    vtx_line[frame].updateVextex(lines.data(), size,offset);
     cmd.draw(6, lines.size());
     lines.clear();
-
+    return size;
 }
 
 void PolygonRender::clean()

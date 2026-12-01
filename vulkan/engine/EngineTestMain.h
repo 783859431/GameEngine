@@ -38,6 +38,7 @@
 #include "box2d/box2d.h"
 #include "physic/debug/DebugDraw.h"
 #include "render/Particle.h"
+#include "render/RenderTexture.h"
 //sheet 分割
 //像素
 //矩形框/
@@ -49,6 +50,7 @@ protected:
      float lastTime = 0;
      GLFWwindow* hwindow = 0;
      VkDevice  device;
+
      SwapChain swapchain;
      Camera camera;
      UniformBuffer ubs[MAX_FRAMES_IN_FLIGHT];

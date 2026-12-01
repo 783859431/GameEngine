@@ -54,7 +54,7 @@ void SwapChain::createSwapChain()
     }
 
     createInfo.preTransform = swapChainSupport.capabilities.currentTransform;
-    createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+    createInfo.compositeAlpha =  VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;//
     createInfo.presentMode = presentMode;
     createInfo.clipped = VK_TRUE;
 
@@ -66,7 +66,7 @@ void SwapChain::createSwapChain()
     vkGetSwapchainImagesKHR(device, swapChain, &imageCount, nullptr);// 一个swapchan 管理多个image
     swapChainImages.resize(imageCount);
     vkGetSwapchainImagesKHR(device, swapChain, &imageCount, swapChainImages.data());
-
+   // preTex.createEmpty(extent.width,extent.height, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT |VK_IMAGE_USAGE_TRANSFER_DST_BIT, surfaceFormat.format);
     swapChainImageFormat = surfaceFormat.format;
     swapChainExtent = extent;
 
@@ -83,6 +83,7 @@ void SwapChain::createImageViews()
         swapChainImageViews[i] = Texture::CreateImageView(swapChainImages[i], swapChainImageFormat);
 
     }
+   // preTex.createImageView();
 }
 
 void SwapChain::createDepthResources()
@@ -107,10 +108,15 @@ void SwapChain::createRenderPass()
     colorAttachmentRef.attachment = 0;
     colorAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
+    //引用若干附件，这里只引用了一个颜色附件（image）
     VkSubpassDescription subpass{};
     subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;//图形管线还是计算管线
     subpass.colorAttachmentCount = 1;
     subpass.pColorAttachments = &colorAttachmentRef;//颜色附件引用，指定了子通道使用哪个附件作为颜色输出，以及该附件的布局。
+
+    //VkSubpassDescription offscreenPass;
+    //offscreenPass.inputAttachmentCount = 1;
+    //offscreenPass.pInputAttachments = ;
 
     VkSubpassDependency dependency{};
     dependency.srcSubpass = VK_SUBPASS_EXTERNAL;//RenderPass 开始前的操作
@@ -130,10 +136,37 @@ void SwapChain::createRenderPass()
     renderPassInfo.pDependencies = &dependency;
 
     Utils::vk_check(vkCreateRenderPass(device, &renderPassInfo, nullptr, &renderPass));
-
+   // createOffScreenPass();
 
 
 }
+
+//void SwapChain::createOffScreenPass()
+//{
+//
+//    VkAttachmentDescription colorAttachment{};
+//    colorAttachment.format = swapChainImageFormat;
+//    colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;//多重采样的采样数，1表示不使用多重采样
+//    colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;//在渲染开始时清除附件的内容，通常会将画布清空为一个指定的颜色。
+//    colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;//在渲染结束时将附件的内容存储到内存中，以便后续使用或者显示。
+//    colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;//在渲染开始时不关心模板附件的内容，通常用于不使用模板测试的情况。
+//    colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;//在渲染结束时不关心模板附件的内容，通常用于不使用模板测试的情况。
+//    colorAttachment.initialLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;//VK_IMAGE_LAYOUT_UNDEFINED;//在渲染开始时不关心附件的初始布局，通常会将画布的布局设置为未定义，以便GPU可以根据需要进行优化。
+//    colorAttachment.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;//在渲染结束时将附件的布局转换为适合显示的布局，以便将渲染结果呈现到屏幕上。
+//
+//
+//    VkRenderPassCreateInfo renderPassInfo{};
+//    renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+//    renderPassInfo.attachmentCount = 1;
+//    renderPassInfo.pAttachments = &colorAttachment;
+//    renderPassInfo.subpassCount = 0;
+//    renderPassInfo.dependencyCount = 0;
+//
+//
+//    Utils::vk_check(vkCreateRenderPass(device, &renderPassInfo, nullptr, &offScreenPass));
+//
+//
+//}
 
 void SwapChain::createFramebuffers()
 {
@@ -157,6 +190,26 @@ void SwapChain::createFramebuffers()
         Utils::vk_check(vkCreateFramebuffer(device, &framebufferInfo, nullptr, &swapChainFramebuffers[i]));
 
     }
+
+    //VkFramebufferCreateInfo framebufferInfo{};
+    //framebufferInfo.sType =
+    //    VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+
+    //framebufferInfo.renderPass = offScreenPass;
+
+    //framebufferInfo.attachmentCount = 1;
+    //framebufferInfo.pAttachments = &preTex.imageView;
+
+    //framebufferInfo.width = swapChainExtent.width;
+    //framebufferInfo.height = swapChainExtent.height;
+    //framebufferInfo.layers = 1;
+
+    //vkCreateFramebuffer(
+    //    device,
+    //    &framebufferInfo,
+    //    nullptr,
+    //    &offscreenBuffer
+    //);
 }
 
 void SwapChain::createSyncObjects()
@@ -214,6 +267,8 @@ void SwapChain::cleanUpSwapchain() {
     }
 }
 
+
+
 void SwapChain::clean()
 {
 
@@ -226,6 +281,21 @@ void SwapChain::clean()
         vkDestroyFence(device, inFlightFences[i], nullptr);
     }
 
+}
+
+VkRenderPassBeginInfo SwapChain::getRenderPassBeginInfo(VkClearValue clearColor)
+{
+    VkRenderPassBeginInfo renderPassInfo2{};
+    renderPassInfo2.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+    renderPassInfo2.renderArea.offset = { 0, 0 };
+    renderPassInfo2.renderArea.extent = swapChainExtent;
+    renderPassInfo2.renderPass = renderPass;
+    renderPassInfo2.framebuffer = getFrameBuffer();
+
+
+    renderPassInfo2.clearValueCount = 1;
+    renderPassInfo2.pClearValues = &clearColor;
+    return renderPassInfo2;
 }
 
 SwapChainSupportDetails SwapChain::querySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR surface) 
@@ -282,7 +352,7 @@ VkExtent2D SwapChain::chooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilit
 }
 VkSurfaceFormatKHR SwapChain::chooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats) {
     for (const auto& availableFormat : availableFormats) {
-        if (availableFormat.format == VK_FORMAT_B8G8R8A8_SRGB && availableFormat.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
+        if (availableFormat.format == VK_FORMAT_B8G8R8A8_UNORM ) {
             return availableFormat;
         }
     }
