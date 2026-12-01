@@ -1,7 +1,7 @@
 #include "Texture.h"
 #include "../utils/FileUtils.h"
 #include "Sampler.h"
-
+#include "glm/glm.hpp"
 
 
 //获取不同格式的图片的单个像素占用的内存大小
@@ -233,6 +233,34 @@ void Texture::changeImageLayout(VkImage image,  VkImageLayout oldLayout, VkImage
         sourceStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
         destinationStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
     }
+    else if (oldLayout == VK_IMAGE_LAYOUT_UNDEFINED && newLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL)
+    {
+        barrier.srcAccessMask = 0;
+        barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+
+        sourceStage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
+        destinationStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+    }
+    else if (oldLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL && newLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
+    {
+        barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        barrier.dstAccessMask =
+            VK_ACCESS_COLOR_ATTACHMENT_READ_BIT |
+            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+
+        sourceStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
+        destinationStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    }
+    else if (oldLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL && newLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL)
+    {
+        barrier.srcAccessMask = VK_ACCESS_SHADER_READ_BIT;
+        barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+       
+
+        sourceStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+        destinationStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
+    }
+
     else {
         throw std::invalid_argument("unsupported layout transition!");
     }
@@ -271,4 +299,35 @@ VkImageView Texture::CreateImageView(VkImage img, VkFormat format , VkImageViewT
 void Texture::createImageView(VkImageViewType type)
 {
    this->imageView = CreateImageView(this->img,this->format,type,this->mipLevels);
+}
+
+void Texture::clearImageColor(const glm::vec4& color)
+{
+    VkClearColorValue clearColor{};
+
+    clearColor.float32[0] = color.r; // R
+    clearColor.float32[1] = color.g; // G
+    clearColor.float32[2] = color.b; // B
+    clearColor.float32[3] = color.a; // Alpha
+
+    VkImageSubresourceRange range{};
+    range.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    range.baseMipLevel = 0;
+    range.levelCount = 1;
+    range.baseArrayLayer = 0;
+    range.layerCount = 1;
+
+    CommandBuffer commandBuffer;
+    commandBuffer.create();
+    commandBuffer.begainOnce();
+
+    vkCmdClearColorImage(
+        commandBuffer.m_command,
+        this->img,
+        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+        &clearColor,
+        1,
+        &range
+    );
+    commandBuffer.endOnce();
 }

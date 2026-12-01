@@ -164,6 +164,12 @@ Transform2d Collider::getTransform()
    return { trs.p.x,trs.p.y,trs.q.c,trs.q.s };
 }
 
+glm::vec2 Collider::getLinearVelocity()
+{
+   auto v =  b2Body_GetLinearVelocity(m_body);
+    return glm::vec2(v.x,v.y);
+}
+
 // ---------- 获取数据 ----------
 glm::vec2 Collider::getPosition() const {
     b2Vec2 pos = b2Body_GetPosition(m_body);
@@ -215,7 +221,7 @@ void Collider::setMassData(b2MassData& data)
 void Collider::onHitEvent(Collider* other, b2ContactHitEvent& hitevent)
 {
     if (onHit)
-        onHit(other,hitevent);
+        onHit(this,other,hitevent);
 
 }
 
@@ -256,7 +262,7 @@ void Collider::onSensorEventEnd(Collider* other)
 
 
 
-void Collider::setHitCallback(std::function<void(Collider* other, b2ContactHitEvent& hitevent)> callback)
+void Collider::setHitCallback(std::function<void(Collider* self, Collider* other, b2ContactHitEvent& hitevent)> callback)
 {
     this->onHit = callback;
 

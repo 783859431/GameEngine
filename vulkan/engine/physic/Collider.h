@@ -50,6 +50,7 @@ public:
 
     // ---------- 获取数据 ----------
     Transform2d getTransform();
+    glm::vec2 getLinearVelocity();
     glm::vec2 getPosition() const;
     float getAngle() const;
     glm::vec2 getRot() const;
@@ -68,7 +69,7 @@ public:
     
     void onSensorEventBegain(Collider* other);
     void onSensorEventEnd(Collider* other);
-    void setHitCallback(std::function<void(Collider* other, b2ContactHitEvent& hitevent)> callback);
+    void setHitCallback(std::function<void(Collider*self, Collider* other, b2ContactHitEvent& hitevent)> callback);
     void setContactCallback();
     void setSensorCallback();
     //// 内部接口：由碰撞监听器调用
@@ -86,7 +87,7 @@ protected:
     bool m_isBullet = false;
     bool m_allowRot = true;            //允许旋转
 
-    std::function<void(Collider* other, b2ContactHitEvent& hitevent)> onHit;
+    std::function<void(Collider* self, Collider* other, b2ContactHitEvent& hitevent)> onHit;
     std::function<void(Collider* other)> onContactBegain;
     std::function<void(Collider* other)> onSensorBegain;
     std::function<void(Collider* other)> onContactEnd;

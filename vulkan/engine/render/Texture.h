@@ -15,8 +15,7 @@ class Texture
 
     int getPixelSize();
     int getImageMemorySize();
-    VkDescriptorSet texSet = 0;
-    DSetLayout setlayout;
+
 public: 
     std::string name;
     VmaAllocation allocation = nullptr;
@@ -25,7 +24,8 @@ public:
     VkSampler sampler = VK_NULL_HANDLE;
     int height = 0;
     int width = 0;
-
+    VkDescriptorSet texSet = 0;
+    DSetLayout setlayout;
     uint32_t mipLevels = 1;
     VkFormat format = VK_FORMAT_R8G8B8A8_UNORM;
     VkImageLayout imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
@@ -73,11 +73,12 @@ public:
     VkImage getImage() {
         return img;
     }
-
     VkImageView getImageView() {
         return imageView;
     }
     void createImageView(VkImageViewType tp = VK_IMAGE_VIEW_TYPE_2D);
+
+    void clearImageColor(const glm::vec4& color);
     void createSet()
     {
         DescriptorSetLayoutBuilder builder;

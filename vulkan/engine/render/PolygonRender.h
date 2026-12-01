@@ -5,11 +5,11 @@
 #include "VertexBuffer.h"
 #include "UniformBuffer.h"
 struct Transform2d {
-	float x;
-	float y;
+	float x = 0.0f;
+	float y = 0.0f;
 	float c = 1.0f; //cos θ
 	float s = 0.0f; //sin 
-	float rot; // 旋转角度，而非弧度
+	float rot =0.0f; // 旋转角度，而非弧度
 
 };
 
@@ -235,9 +235,8 @@ public:
 	void drawCircle(const Transform2d& trans, float rad, const glm::vec4& color);
 	void drawLine(const Point& pt1, const Point& pt2, const glm::vec4& color);
 	void flushPloys(CommandBuffer& cmd,int frame);
-	void flushCircles(CommandBuffer& cmd, int frame);
-	void flushLines(CommandBuffer& cmd, int frame);
-
+    int  flushCircles(CommandBuffer& cmd, int frame,int offset=0);
+	int  flushLines(CommandBuffer& cmd, int frame,int offset =0);
 	void clean();
 };
 

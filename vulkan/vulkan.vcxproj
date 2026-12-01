@@ -145,6 +145,8 @@
     <None Include="engine\render\shader\circle_border.frag" />
     <None Include="engine\render\shader\circle_border.vert" />
     <None Include="engine\render\shader\compile_shader.bat" />
+    <None Include="engine\render\shader\composite.frag" />
+    <None Include="engine\render\shader\composite.vert" />
     <None Include="engine\render\shader\font.frag" />
     <None Include="engine\render\shader\font.vert" />
     <None Include="engine\render\shader\fragment.frag">
@@ -160,6 +162,7 @@
     <None Include="engine\render\shader\poly.vert" />
     <None Include="engine\render\shader\sample.frag" />
     <None Include="engine\render\shader\sample.vert" />
+    <None Include="engine\render\shader\solid_circle_axis.frag" />
     <None Include="engine\render\shader\sprite.frag" />
     <None Include="engine\render\shader\sprite.vert" />
     <None Include="engine\render\shader\vertex.vert">
@@ -186,12 +189,14 @@
     <ClCompile Include="engine\input\Input.cpp" />
     <ClCompile Include="engine\physic\debug\DebugDraw.cpp" />
     <ClCompile Include="engine\render\Allocator.cpp" />
+    <ClCompile Include="engine\render\Animation.cpp" />
     <ClCompile Include="engine\render\camera\Camera.cpp" />
     <ClCompile Include="engine\render\CommandBuffer.cpp" />
     <ClCompile Include="engine\render\DescriptorSetManager.cpp" />
     <ClCompile Include="engine\render\Device.cpp" />
     <ClCompile Include="engine\render\Material.cpp" />
     <ClCompile Include="engine\render\Particle.cpp" />
+    <ClCompile Include="engine\render\RenderTexture.cpp" />
     <ClCompile Include="engine\render\Texture.cpp" />
     <ClCompile Include="engine\render\IndexBuffer.cpp" />
     <ClCompile Include="engine\render\Pipeline.cpp" />
@@ -213,9 +218,11 @@
     <ClCompile Include="engine\render\PolygonRender.cpp" />
     <ClCompile Include="engine\render\SpriteRender.cpp" />
     <ClCompile Include="engine\render\StorageBuffer.cpp" />
-    <ClCompile Include="MyGame.cpp" />
     <ClCompile Include="engine\render\font\TextRender.cpp" />
     <ClCompile Include="engine\physic\PolyCollider.cpp" />
+    <ClCompile Include="engine\physic\PhysicWorld.cpp" />
+    <ClCompile Include="engine\render\SpriteSheet.cpp" />
+    <ClCompile Include="Spiro.cpp" />
     <ClCompile Include="threeparty\cjson\cjson.c" />
     <ClCompile Include="threeparty\imgui\imgui.cpp" />
     <ClCompile Include="threeparty\imgui\imgui_draw.cpp" />
@@ -254,6 +261,7 @@
     <ClInclude Include="engine\Global.h" />
     <ClInclude Include="engine\render\Material.h" />
     <ClInclude Include="engine\render\Particle.h" />
+    <ClInclude Include="engine\render\RenderTexture.h" />
     <ClInclude Include="engine\render\Sprite.h" />
     <ClInclude Include="engine\render\Texture.h" />
     <ClInclude Include="engine\render\IndexBuffer.h" />
@@ -277,9 +285,11 @@
     <ClInclude Include="engine\render\SpriteRender.h" />
     <ClInclude Include="engine\render\StorageBuffer.h" />
     <ClInclude Include="engine\render\VBuffer.h" />
-    <ClInclude Include="MyGame.h" />
     <ClInclude Include="engine\render\font\TextRender.h" />
     <ClInclude Include="engine\physic\PolyCollider.h" />
+    <ClInclude Include="engine\physic\PhysicWorld.h" />
+    <ClInclude Include="engine\render\SpriteSheet.h" />
+    <ClInclude Include="Spiro.h" />
     <ClInclude Include="threeparty\cjson\cJSON.h" />
     <ClInclude Include="engine\edit\SpEditor.h" />
   </ItemGroup>

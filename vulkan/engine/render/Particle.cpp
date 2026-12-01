@@ -343,10 +343,10 @@ void ParticleSystem::init(int numberOfParticles)
     _lifeDeviation = 0.0f;
 
     // size, in pixels
-    _startSize = 15.0f;
-    _startSizeDeviation = 12.0f;
-    _endSize = 15.0f;
-
+    _startSize = 10.0f;
+    _startSizeDeviation = 5.0f;
+    _endSize = 5.0f;
+    _endSizeDeviation = 2.0f;
     // emits per second
     _emissionRate = 100;
 
