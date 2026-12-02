@@ -78,6 +78,19 @@ void PolygonRender::createPipeline(VkRenderPass pass)
     cf3.vertShader = Shader::LoadShader("shader/lineVert.spv");
     pipeline_line.create(cf3);
 
+    PipelineConfig cf4 = PipelineConfig::basic();
+    auto desp4 = CircleInstance::getDescription();
+    auto binding4 = CircleInstance::getBinding();
+    cf4.vertexInputInfo.vertexAttributeDescriptionCount = desp4.size();
+    cf4.vertexInputInfo.vertexBindingDescriptionCount = binding4.size();
+    cf4.vertexInputInfo.pVertexAttributeDescriptions = desp4.data();
+    cf4.vertexInputInfo.pVertexBindingDescriptions = binding4.data();
+    cf4.renderPass = pass;
+    cf4.setLayouts.push_back(g_layout);
+    cf4.fragShader = Shader::LoadShader("shader/solidCircleFrag.spv");
+    cf4.vertShader = Shader::LoadShader("shader/circleVert.spv");
+    pipeline_cir.create(cf4);
+
 }
 
 void PolygonRender::drawPolygon(const Transform2d& transform, const Point* points, int count, float radius, const glm::vec4& color)
@@ -111,6 +124,15 @@ void PolygonRender::drawCircle(const Transform2d& trans, float rad, const glm::v
     cirs.push_back(circle);
 }
 
+void PolygonRender::drawSolidCircle(const Transform2d& trans, float rad, const glm::vec4& color)
+{
+    CircleInstance circle;
+    circle.transform = { trans.x,trans.y,trans.c,trans.s };
+    circle.radius = rad;
+    circle.color = color;
+    scirs.push_back(circle);
+}
+
 void PolygonRender::drawLine(const Point& pt1, const Point& pt2, const glm::vec4& color)
 {
     Line line;
@@ -141,6 +163,18 @@ int PolygonRender::flushCircles(CommandBuffer& cmd,int frame,int offset)
     vtx_circle[frame].updateVextex(cirs.data(), size,offset);
     cmd.draw(6, cirs.size());
     cirs.clear();
+    return size;
+}
+int PolygonRender::flushSolidCircles(CommandBuffer& cmd, int frame, int offset)
+{
+    if (scirs.size() == 0) return 0;
+    cmd.bindPipeLine(this->pipeline_solid_cir.get());
+    cmd.bindSets(this->pipeline_solid_cir.getLayout(), g_set0, 1);
+    cmd.bindVertex(vtx_circle[frame].getBuffer(), offset);
+    int size = scirs.size() * sizeof(CircleInstance);
+    vtx_circle[frame].updateVextex(scirs.data(), size, offset);
+    cmd.draw(6, scirs.size());
+    scirs.clear();
     return size;
 }
 

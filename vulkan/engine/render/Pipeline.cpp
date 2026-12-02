@@ -1,4 +1,4 @@
-#include "Pipeline.h"
+﻿#include "Pipeline.h"
 
 void Pipeline::createPipelineLayout(VkDescriptorSetLayout* layouts, int layoutCount, VkPushConstantRange* ranges, int rangeCount)
 {

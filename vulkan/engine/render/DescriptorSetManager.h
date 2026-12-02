@@ -62,7 +62,7 @@ public:
 
 struct DSetLayout {
 
-	VkDescriptorSetLayout layout;
+	VkDescriptorSetLayout layout = 0;
 	std::unordered_map<VkDescriptorType, uint32_t> layoutInfo;
 };
 

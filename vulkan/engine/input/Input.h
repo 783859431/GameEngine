@@ -6,7 +6,7 @@
 #include "imgui.h"
 namespace Input
 {
-	typedef enum ButtonType {
+	 enum ButtonType {
 		LeftButton = GLFW_MOUSE_BUTTON_LEFT,
 		RightButton = GLFW_MOUSE_BUTTON_RIGHT,
 		MiddleButton = GLFW_MOUSE_BUTTON_MIDDLE

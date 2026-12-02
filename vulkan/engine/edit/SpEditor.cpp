@@ -70,7 +70,7 @@ void SpEditor::MoveSel(Camera& cam,float dt)
 				dir = glm::normalize(dir);
 				float a = glm::dot(dir, mouseOffset);
 				float scale = a * dt*-1;
-				if (scale <= -1) scale = -0.9;
+				if (scale <= -1) scale = -0.9f;
 
 				float newWidth = selw * (1 + scale);
 				float newHeight = selh * (1 + scale);

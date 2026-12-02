@@ -57,7 +57,7 @@ protected:
      CommandBuffer cbs[MAX_FRAMES_IN_FLIGHT];
      VkDescriptorSet sets[MAX_FRAMES_IN_FLIGHT];
      DSetLayout setLayout;
-     float dt = 0.05;
+     float dt = 0.05f;
      volatile bool destroy = false; 
 public :
     void Init();

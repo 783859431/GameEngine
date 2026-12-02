@@ -1,3 +1,4 @@
+#version 450
 layout(location = 0) in vec2 f_position;
 layout(location = 1) in vec4 f_color;
 layout(location = 2) in float f_thickness;
@@ -23,7 +24,7 @@ vec4 blend_colors(vec4 front, vec4 back)
 void main()
 {
     // radius in unit quad
-    float radius = 0.9;
+    float radius = 1-f_thickness/2;
 
     // distance to axis line segment
     vec2 e = vec2(radius, 0);

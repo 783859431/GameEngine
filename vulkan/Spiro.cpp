@@ -47,7 +47,7 @@ void Spiro::UserUpdate(CommandBuffer& cmd, int currentFrame)
 		theta += speed * this->dt;
 	}
 
-	render.drawCircle({ px,py,1.0f,0.0f }, 0.1, { 0.0f,0.0f,1.0f,1.0f });
+	render.drawCircle({ px,py,1.0f,0.0f }, 0.1f, { 0.0f,0.0f,1.0f,1.0f });
 	auto info = renderTexure.getRenderPassBeginInfo();
 	cmd.beginRenderPass(info);
 	if(start)

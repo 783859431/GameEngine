@@ -218,6 +218,7 @@ class PolygonRender
 	int maxLineCount = 100;
 	Pipeline polyPipeline;
 	Pipeline pipeline_cir;
+	Pipeline pipeline_solid_cir;
 	Pipeline pipeline_line;
 	VertexBuffer vtx_poly[MAX_FRAMES_IN_FLIGHT];
 	VertexBuffer vtx_circle[MAX_FRAMES_IN_FLIGHT];
@@ -226,6 +227,7 @@ class PolygonRender
 public:
 	std::vector<PolygenInstance> polys;
 	std::vector<CircleInstance> cirs;
+	std::vector<CircleInstance> scirs;
 	std::vector<Line> lines;
 	
 	void init(VkRenderPass pass);
@@ -233,9 +235,11 @@ public:
 	void createPipeline(VkRenderPass pass);
 	void drawPolygon(const Transform2d& transform, const Point* points, int count, float radius, const glm::vec4& color);
 	void drawCircle(const Transform2d& trans, float rad, const glm::vec4& color);
+	void drawSolidCircle(const Transform2d& trans, float rad, const glm::vec4& color);
 	void drawLine(const Point& pt1, const Point& pt2, const glm::vec4& color);
 	void flushPloys(CommandBuffer& cmd,int frame);
     int  flushCircles(CommandBuffer& cmd, int frame,int offset=0);
+	int flushSolidCircles(CommandBuffer& cmd, int frame, int offset);
 	int  flushLines(CommandBuffer& cmd, int frame,int offset =0);
 	void clean();
 };

@@ -106,6 +106,8 @@
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SolutionDir)vulkan\threeparty\glm;$(SolutionDir)vulkan\threeparty\ogg\include;$(SolutionDir)vulkan\threeparty\GLFW\include;$(SolutionDir)vulkan\threeparty\vorbis\include;$(SolutionDir)vulkan\threeparty\imgui;$(SolutionDir)vulkan\threeparty\openal\include;$(SolutionDir)vulkan\threeparty\box2d\include;$(SolutionDir)vulkan\threeparty\ttf\include;$(SolutionDir)vulkan\threeparty\cjson;$(SolutionDir)vulkan\threeparty\mpg123;E:\vulkan\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/source-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <DisableSpecificWarnings>4244;4267;%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -124,6 +126,8 @@
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SolutionDir)vulkan\threeparty\glm;$(SolutionDir)vulkan\threeparty\ogg\include;$(SolutionDir)vulkan\threeparty\GLFW\include;$(SolutionDir)vulkan\threeparty\vorbis\include;$(SolutionDir)vulkan\threeparty\imgui;$(SolutionDir)vulkan\threeparty\openal\include;$(SolutionDir)vulkan\threeparty\box2d\include;$(SolutionDir)vulkan\threeparty\ttf\include;$(SolutionDir)vulkan\threeparty\cjson;$(SolutionDir)vulkan\threeparty\mpg123;E:\vulkan\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/source-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <DisableSpecificWarnings>4244;4267;%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
