@@ -8,6 +8,7 @@ class AutoReleasePool
 public:
     AutoReleasePool();
     AutoReleasePool(const std::string& name);
+    ~AutoReleasePool();
     void add(Ref* obj);
     void clear();
     bool contains(Ref* object) const;

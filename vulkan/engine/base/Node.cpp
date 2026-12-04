@@ -92,7 +92,7 @@ void Node::enumerateChildren(const std::string& name, std::function<bool(Node*)>
         searchFromParent = true;
         subStrlength -= 3;
     }
-
+    // pattern like this //hh/s/h/../
     // Remove '//', '/..' if exist
     std::string newName = name.substr(subStrStartPos, subStrlength);
 
@@ -196,7 +196,7 @@ void Node::addChild(Node* child, int localZOrder, const std::string& name)
 }
 void Node::addChildHelper(Node* child, int tag, const std::string& name, bool setTag)
 {
-    auto assertNotSelfChild
+    auto assertNotSelfChild //禁止往自己下面的节点插入自己
     ([this, child]() -> bool
         {
             for (Node* parent(getParent()); parent != nullptr;
@@ -216,7 +216,7 @@ void Node::addChildHelper(Node* child, int tag, const std::string& name, bool se
         children.reserve(4);
     }
 
-    this->insertChild(child);
+    this->addChild(child);
 
     if (setTag)
         child->setTag(tag);
@@ -237,7 +237,9 @@ void Node::addChildHelper(Node* child, int tag, const std::string& name, bool se
 
 void Node::addChild(Node* child)
 {
-    this->addChild(child, child->_name);
+    this->children.push_back(child);
+    child->parent = this;
+
 }
 
 void Node::removeFromParent()
@@ -264,9 +266,16 @@ void Node::removeChild(Node* child, bool cleanup /* = true */)
     {
         return;
     }
-
-    ssize_t index = children.getIndex(child);
-    if (index != CC_INVALID_INDEX)
+    int index = -1;
+    for (int i = 0; i < children.size(); i++)
+    {
+        if (children[i] == child)
+        {
+            index = i;
+            break;
+        }
+    }
+    if(index!=-1)
         this->detachChild(child, index, cleanup);
 }
 
@@ -329,7 +338,7 @@ void Node::removeAllChildrenWithCleanup(bool cleanup)
     children.clear();
 }
 
-void Node::detachChild(Node* child, ssize_t childIndex, bool doCleanup)
+void Node::detachChild(Node* child, size_t childIndex, bool doCleanup)
 {
     // IMPORTANT:
     //  -1st do onExit
@@ -350,7 +359,7 @@ void Node::detachChild(Node* child, ssize_t childIndex, bool doCleanup)
     // set parent nil at the end
     child->setParent(nullptr);
 
-    children.erase(childIndex);
+    children.erase(children.begin()+childIndex);
 }
 void Node::onEnter()
 {
@@ -403,6 +412,10 @@ void Node::resume()
 void Node::pause()
 {
 
+}
+
+void Node::cleanup()
+{
 }
 
 // override me

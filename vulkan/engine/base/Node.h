@@ -43,9 +43,9 @@ class Node:public Ref
     virtual void removeAllChildren();
     void removeAllChildrenWithCleanup(bool cleanup);
     bool doEnumerate(std::string name, std::function<bool(Node*)> callback) const;
-    void addChild(Node* child, int localZOrder, int tag);
+  //  void addChild(Node* child, int localZOrder, int tag);
     bool doEnumerateRecursive(const Node* node, const std::string& name, std::function<bool(Node*)> callback) const;
-    void enumerateChildren(const std::string& name, std::function<bool(Node*)> callback) const;
+   // void enumerateChildren(const std::string& name, std::function<bool(Node*)> callback) const;
     void addChild(Node* child, int localZOrder, const std::string& name);
     void addChildHelper(Node* child, int tag, const std::string& name, bool setTag);
     void addChild(Node* child, int zOrder);
@@ -62,12 +62,12 @@ class Node:public Ref
     virtual void onExit();
     virtual void resume();
     virtual void pause();
-
+    virtual void cleanup();
 	std::vector<Node*> children;
-	Node* parent;
+	Node* parent;  //树形结构
 	std::string _name; 
     int _tag;
-	size_t _hashOfName;             
+	size_t _hashOfName;         //加快查找    
     ComponentManager* compManager;
     std::function<void()> _onEnterCallback;
     std::function<void()> _onExitCallback;

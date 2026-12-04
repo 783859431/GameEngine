@@ -89,7 +89,7 @@ void PolygonRender::createPipeline(VkRenderPass pass)
     cf4.setLayouts.push_back(g_layout);
     cf4.fragShader = Shader::LoadShader("shader/solidCircleFrag.spv");
     cf4.vertShader = Shader::LoadShader("shader/circleVert.spv");
-    pipeline_cir.create(cf4);
+    pipeline_solid_cir.create(cf4);
 
 }
 
